@@ -1,4 +1,4 @@
-# From API to Agent 协作指南
+# API to Agent 协作指南
 
 ## 项目方向
 

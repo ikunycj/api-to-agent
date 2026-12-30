@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 96" width="568" height="96" role="img" aria-labelledby="t d" stroke-linejoin="round" stroke-linecap="round">
-<title id="t">From API to Agent · 小八敲代码</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 96" width="426" height="96" role="img" aria-labelledby="t d" stroke-linejoin="round" stroke-linecap="round">
+<title id="t">API to Agent · 小八敲代码</title>
 <desc id="d">agent.xiaoba.blog</desc>
 <style>
   @media (prefers-color-scheme: dark) {
@@ -49,19 +49,7 @@
 </g>
 <path stroke-linejoin="round" stroke-linecap="round" d="M228 46L236 36M234 57L246 54" fill="none" stroke="#F9B949" stroke-width="4.8"/>
 </g>
-<g transform="translate(107 28)">
-<g transform="translate(0 0)">
-<path stroke-linejoin="round" stroke-linecap="round" d="M0 34V1H22M.2 16H17.5" fill="none" stroke="#153346" stroke-width="7.7"/>
-</g>
-<g transform="translate(32.5 0)">
-<path stroke-linejoin="round" stroke-linecap="round" d="M0 11V34M0 20Q3 10 13 11" fill="none" stroke="#153346" stroke-width="7.15"/>
-</g>
-<g transform="translate(51.5 0)">
-<path stroke-linejoin="round" stroke-linecap="round" d="M11.5 10.6C-4 10.6 -4 34.5 11.5 34.5C27 34.5 27 10.6 11.5 10.6Z" fill="none" stroke="#153346" stroke-width="7.15"/>
-</g>
-<g transform="translate(84.5 0)">
-<path stroke-linejoin="round" stroke-linecap="round" d="M0 11V34M0 21C0 8.2 17 6 17 19.5V34M17 21C17.8 8 34 6 34 19.5V34" fill="none" stroke="#153346" stroke-width="7.15"/>
-</g>
+<g transform="translate(-37.5 28)">
 <g transform="translate(142.5 0)">
 <path stroke-linejoin="round" stroke-linecap="round" d="M0 34L13 .9Q15 -.9 16.5 1L30 34M5 24H25" fill="none" stroke="#153346" stroke-width="7.7"/>
 </g>

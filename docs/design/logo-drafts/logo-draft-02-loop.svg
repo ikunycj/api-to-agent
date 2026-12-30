@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 320" role="img" aria-labelledby="title desc">
-  <title id="title">From API to Agent · Loop</title>
+  <title id="title">API to Agent · Loop</title>
   <desc id="desc">A terminal prompt and a circular execution loop form an agent mark.</desc>
   <defs>
     <linearGradient id="loop-gradient" x1="0" y1="0" x2="1" y2="1">

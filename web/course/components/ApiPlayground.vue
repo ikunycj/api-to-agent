@@ -1,136 +1,126 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
-import { Send } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { Send, SlidersHorizontal } from '@lucide/vue'
 import JsonViewer from './JsonViewer.vue'
+import { chatBody, isConfigured, type ModelConfig } from './modelConfig'
+import { useChatRequest } from '../composables/useChatRequest'
+import { courseRoute, projectIntro } from './readmeExcerpt'
 
+const props = defineProps<{ config?: ModelConfig }>()
+defineEmits<{ configure: [] }>()
+const excerpt = projectIntro + courseRoute
 const samples = [
   {
-    question: '请推荐三个搜索词，帮助我查找从大模型 API 开始教人构建 Agent 的开源课程。',
-    answer: 'agent from scratch、LLM API 教程、构建智能体 开源课程',
+    question: '请根据这段 README.md 原文写一句项目简介。原文：' + excerpt,
+    answer: '这门中文实践课带你从原始 HTTP 请求开始，逐步搭建能交付项目简介的 Agent。',
   },
   {
-    question: '请把范围缩小到用原始 HTTP 请求讲解工具调用的开源课程，推荐三个搜索词。',
-    answer: 'curl tool calling tutorial、HTTP 工具调用 示例、chat completions agent loop',
+    question: '请根据这段 README.md 原文，用一句话介绍基础篇和进阶篇各自要做什么。原文：' + excerpt,
+    answer: '先理解模型请求与工具循环，接着组织任务协作，最后用 CLI 交付。',
   },
 ]
-const mode = ref('模拟示例')
-const local = computed(() => mode.value === '本机模型')
+const mode = ref(isConfigured(props.config) ? '真实请求' : '模拟示例')
+const live = computed(() => mode.value === '真实请求')
 const sample = ref(0)
-const base = ref('http://127.0.0.1:11434/v1')
-const model = ref('')
 const question = ref(samples[0].question)
 const panel = ref('请求')
-const loading = ref(false)
-const error = ref('')
-const response = ref<{ status: number; raw: string; answer?: string }>()
-let controller: AbortController | undefined
+const { loading, error, response, send: requestChat, reset } = useChatRequest()
 
-const request = computed(() => ({
-  model: local.value ? model.value.trim() : 'example-model',
-  messages: [{ role: 'user', content: local.value ? question.value : samples[sample.value].question }],
-}))
-const simulated = computed(() => ({ choices: [{
-  index: 0, message: { role: 'assistant', content: samples[sample.value].answer }, finish_reason: 'stop',
-}] }))
-const answer = computed(() => local.value ? response.value?.answer : samples[sample.value].answer)
+const format = ref('Chat Completions')
+const protocol = computed(() => live.value ? 'Chat Completions' : format.value)
+const path = computed(() => {
+  if (live.value && props.config) return new URL(props.config.base).pathname.replace(/\/$/, '') + '/chat/completions'
+  return protocol.value === 'Responses' ? '/v1/responses' : protocol.value === 'Messages' ? '/v1/messages' : '/v1/chat/completions'
+})
+const bodyPath = computed(() => protocol.value === 'Responses' ? 'output 中的 message → content 中的 output_text.text'
+  : protocol.value === 'Messages' ? 'content 中的 text 块 → text' : 'choices[0].message.content')
+const request = computed(() => {
+  if (live.value && props.config) return chatBody(props.config, question.value)
+  const name = 'example-model'
+  const input = live.value ? question.value : samples[sample.value].question
+  if (protocol.value === 'Responses') return { model: name, input }
+  const messages = [{ role: 'user', content: input }]
+  return protocol.value === 'Messages' ? { model: name, messages, max_tokens: 256 } : { model: name, messages }
+})
+const simulated = computed(() => {
+  const text = samples[sample.value].answer
+  if (protocol.value === 'Responses') return { output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }] }
+  if (protocol.value === 'Messages') return { role: 'assistant', content: [{ type: 'text', text }], stop_reason: 'end_turn' }
+  return { choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }] }
+})
+const answer = computed(() => live.value ? response.value?.answer : samples[sample.value].answer)
 
-watch([mode, base, model, question, sample], () => {
-  error.value = ''
-  response.value = undefined
+watch(() => props.config, config => {
+  mode.value = isConfigured(config) ? '真实请求' : '模拟示例'
+})
+watch([mode, () => props.config, question, sample], () => {
+  reset()
   panel.value = '请求'
 })
-onUnmounted(() => controller?.abort())
+watch(response, result => { if (result) panel.value = '响应' })
 
-async function send() {
-  error.value = ''
-  response.value = undefined
+function send() {
+  if (!props.config || !isConfigured(props.config) || !live.value || loading.value) return
+  if (!question.value.trim()) {
+    error.value = '请填写要发送的问题。'
+    return
+  }
   panel.value = '请求'
-  const url = URL.canParse(base.value) ? new URL(base.value) : null
-  if (!url || !['http:', 'https:'].includes(url.protocol) || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-      || url.username || url.password || url.search || url.hash || !['/v1', '/v1/'].includes(url.pathname)) {
-    error.value = '请填写以 /v1 结尾的本机回环地址，只接受 localhost、127.0.0.1 或 [::1]，请勿附加凭据或参数。'
-    return
-  }
-  if (!request.value.model || !question.value.trim()) {
-    error.value = '请填写本机已加载的模型名和问题。'
-    return
-  }
-  loading.value = true
-  controller = new AbortController()
-  const timeout = window.setTimeout(() => controller?.abort(), 60000)
-  try {
-    const result = await fetch(url.origin + '/v1/chat/completions', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
-      signal: controller.signal, body: JSON.stringify(request.value),
-    })
-    const raw = await result.text()
-    response.value = { status: result.status, raw }
-    panel.value = '响应'
-    if (!result.ok) {
-      error.value = 'HTTP ' + result.status + '，请查看响应原文并核对服务和模型名。'
-      return
-    }
-    const body = JSON.parse(raw)
-    const choice = Array.isArray(body?.choices) && body.choices[0]
-    if (choice?.message?.role !== 'assistant' || typeof choice.message.content !== 'string' || !choice.message.content.trim()) {
-      error.value = '未找到有效的 choices[0].message 助手正文。请核对非流式响应格式。'
-      return
-    }
-    response.value.answer = choice.message.content
-    if (choice.finish_reason === 'length') error.value = 'finish_reason 为 length，回答已截断。'
-    else if (choice.finish_reason !== 'stop') error.value = '未收到正常结束标记 stop，请核对响应中的 finish_reason。'
-  } catch (cause) {
-    if (cause instanceof SyntaxError) error.value = '收到的响应体不是有效的 JSON，请检查响应原文。'
-    else if (controller.signal.aborted) error.value = '等待本机响应超过 60 秒，请检查模型服务。'
-    else error.value = '无法读取本机响应。请检查服务地址、浏览器本地网络权限和跨域设置。'
-  } finally {
-    window.clearTimeout(timeout)
-    loading.value = false
-  }
+  requestChat(props.config, question.value)
 }
 </script>
 
 <template>
   <section class="grid items-start gap-6 py-3 lg:grid-cols-2">
     <div class="grid min-w-0 gap-4 text-sm leading-7">
-      <h2 class="text-xl font-semibold">请模型推荐三个搜索词</h2>
-      <el-segmented v-model="mode" :options="['模拟示例', '本机模型']" :disabled="loading" aria-label="请求方式" />
-      <template v-if="!local">
-        <p>先看客户端发出的 model 和 messages，再到响应中找到 choices[0].message。换个问题，搜索词会怎样变化？</p>
-        <el-segmented v-model="sample" :options="[{ label: '找课程', value: 0 }, { label: '找工具调用示例', value: 1 }]" aria-label="示例问题" />
+      <h2 class="text-xl font-semibold">请模型写一句项目简介</h2>
+      <el-segmented v-model="mode" :options="['模拟示例', '真实请求']" :disabled="loading" aria-label="请求方式" />
+      <template v-if="!live">
+        <p>同一段原文分别放在 messages 或 input 里。对照三个接口，下一章继续用 Chat Completions。</p>
+        <label class="grid gap-1">API 格式<select v-model="format" class="min-h-11 rounded-md border border-[var(--course-line)] bg-[var(--course-paper)] px-3"><option>Chat Completions</option><option>Responses</option><option>Messages</option></select></label>
+        <p class="break-words">正文位置　<code>{{ bodyPath }}</code></p>
+        <el-segmented v-model="sample" :options="[{ label: '介绍项目', value: 0 }, { label: '介绍学习路线', value: 1 }]" aria-label="示例问题" />
         <p class="rounded-lg bg-[var(--course-paper)] px-4 py-3">{{ samples[sample].question }}</p>
       </template>
       <template v-else>
-        <label>服务基址 <el-input v-model="base" :disabled="loading" aria-label="服务基址" autocomplete="off" /></label>
-        <label>模型名 <el-input v-model="model" :disabled="loading" placeholder="填写已加载的模型名" aria-label="模型名" autocomplete="off" /></label>
-        <label>问题 <el-input v-model="question" type="textarea" :rows="3" :disabled="loading" aria-label="问题" /></label>
-        <p class="text-[var(--course-muted)]">只连接你信任的免密本机服务。请允许当前网页来源跨域访问，勿填密钥或私密资料。需要密钥时请用课后验收里的终端示例。</p>
-        <el-button class="justify-self-start" type="primary" :loading="loading" @click="send">
-          <Send v-if="!loading" :size="16" />{{ loading ? '等待响应' : '发送到本机' }}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong class="min-w-0 [overflow-wrap:anywhere]">{{ config?.model || '尚未配置模型' }}</strong>
+          <el-button :disabled="loading" :type="isConfigured(config) ? 'default' : 'primary'" @click="$emit('configure')">
+            <SlidersHorizontal :size="15" />模型配置
+          </el-button>
+        </div>
+        <p v-if="!isConfigured(config)">{{ config ? '请先补充 API Key。' : '请先配置支持 Chat Completions 的服务。' }}</p>
+        <p v-if="config" class="text-xs leading-6 text-[var(--course-muted)] [overflow-wrap:anywhere]">
+          <code>POST {{ config.base }}/chat/completions</code><br />
+          {{ config.apiKey ? 'Authorization: Bearer [已隐藏]' : '未携带密钥' }}
+        </p>
+        <label>问题 <el-input v-model="question" type="textarea" :rows="5" :disabled="loading" aria-label="问题" /></label>
+        <p class="text-[var(--course-muted)]">浏览器将把问题和其中的摘录直接发送至上方服务，可能产生费用。请核对地址和内容，勿发送私密资料。</p>
+        <el-button class="justify-self-start" type="primary" :disabled="!isConfigured(config)" :loading="loading" @click="send">
+          <Send v-if="!loading" :size="16" />{{ loading ? (answer ? '正在接收回复' : '等待响应') : '发送请求' }}
         </el-button>
       </template>
       <div aria-live="polite" class="grid min-w-0 gap-2">
         <el-alert v-if="error" type="warning" :closable="false" :title="error" />
         <template v-if="answer">
-          <h3 class="border-t border-[var(--course-line)] pt-4 font-semibold">{{ local ? '本机回复' : '模拟回复' }}</h3>
+          <h3 class="border-t border-[var(--course-line)] pt-4 font-semibold">{{ live ? '模型回复' : '模拟回复' }}</h3>
           <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">{{ answer }}</p>
-          <p class="text-[var(--course-muted)]">挑一个词亲自搜索，打开项目原文。把推荐词、搜索结果和读过的页面分开记录。</p>
+          <p v-if="!loading" class="text-[var(--course-muted)]">回到请求里的 README 摘录，核对回答中的每个要点。模型看到了哪段原文？谁把它放进了请求？</p>
         </template>
       </div>
     </div>
     <div class="grid min-w-0 gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <el-segmented v-model="panel" :options="['请求', '响应']" aria-label="查看报文" />
-        <span class="text-xs text-[var(--course-muted)]">{{ !local ? '模拟报文 · 无网络请求' : response ? '本机 · HTTP ' + response.status : loading ? '正在请求本机' : '本机请求预览' }}</span>
+        <span class="text-xs text-[var(--course-muted)]">{{ !live ? '模拟报文 · 无网络请求' : response ? 'HTTP ' + response.status : loading ? '正在请求模型' : '请求预览 · 尚未发送' }}</span>
       </div>
-      <JsonViewer v-if="panel === '请求'" :value="request" label="POST /v1/chat/completions" note="客户端发送的 JSON 请求体" />
-      <JsonViewer v-else-if="!local" :value="simulated" label="模拟响应 · HTTP 200" note="模型返回了搜索词，尚未执行搜索。" />
+      <JsonViewer v-if="panel === '请求'" :value="request" :label="'POST ' + path" note="客户端发送的 JSON 请求体" />
+      <JsonViewer v-else-if="!live" :value="simulated" label="模拟响应 · HTTP 200" note="响应中只有简介草稿，尚未写入文件。" />
       <div v-else-if="response" class="overflow-hidden rounded-lg bg-[var(--course-code)] text-white">
         <h3 class="border-b border-white/10 bg-white/5 px-4 py-3 font-mono text-xs">HTTP {{ response.status }} · 响应原文</h3>
-        <pre class="max-h-[430px] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-6 [overflow-wrap:anywhere]"><code>{{ response.raw || '（空响应体）' }}</code></pre>
+        <pre class="max-h-[430px] overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-6 [overflow-wrap:anywhere]"><code>{{ loading ? '正在接收事件流…' : response.raw || '（空响应体）' }}</code></pre>
       </div>
-      <p v-else class="text-sm text-[var(--course-muted)]">{{ loading ? '正在等待本机响应。' : '发送请求后，可在这里查看 HTTP 状态和响应原文。' }}</p>
+      <p v-else class="text-sm text-[var(--course-muted)]">{{ loading ? '正在等待模型响应。' : '发送请求后，可在这里查看 HTTP 状态和响应原文。' }}</p>
     </div>
   </section>
 </template>

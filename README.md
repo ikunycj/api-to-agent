@@ -1,151 +1,147 @@
 <h1 align="center">
-  <img src="./web/public/xiaoba/logo.svg" alt="API to Agent" width="360">
+  <img src="./web/public/favicon.svg" alt="" width="40" align="absmiddle">
+  API to Agent
 </h1>
 
 <p align="center"><strong>从一次模型 API 调用开始，逐步构建一个 Agent。</strong></p>
 
 <p align="center">
-  <a href="https://agent.xiaoba.blog/">在线课程</a> ·
-  <a href="docs/design/course-design.md">课程设计</a> ·
-  <a href="code/README.md">逐章源码</a> ·
-  <a href="#开发与贡献">开发与贡献</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ikunycj/api-to-agent/actions/workflows/build.yml"><img src="https://github.com/ikunycj/api-to-agent/actions/workflows/build.yml/badge.svg?branch=main" alt="Build course site"></a>
-  <img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white" alt="Node.js 22 or newer">
-  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=fff" alt="Vue 3"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=fff" alt="TypeScript 5"></a>
+  <a href="https://agent.xiaoba.blog/">在线学习</a> ·
+  <a href="docs/design/course-catalog.md">32 章完整目录</a> ·
+  <a href="code/README.md">逐章源码与练习</a>
 </p>
 
 ## 项目简介
 
-**API to Agent** 是一套通过动手实践逐步构建 AI Agent 的课程。学习从一次 HTTP 模型 API 请求开始，逐步加入多轮对话、工具调用、Agent Loop、状态管理和插件扩展，最终完成一个可在终端运行、带有明确操作范围和验收步骤的 Agent。
+**API to Agent** 带你用 TypeScript 写一个命令行 Agent。给它一个 Git 仓库地址，确认授权后，它就能克隆仓库、阅读 README、把项目简介写进 `docs/describe.md`，再打开文件核对。
 
-全程使用同一个任务：克隆仓库、阅读 `README.md`、生成项目简介、写入 `docs/describe.md`，最后读回并核对。每个阶段都能看到哪些操作仍由人完成，哪些已经交给模型或程序。
+这是一个中文、动手实践的 Agent 学习项目。课程从原始 HTTP 请求开始，先搭建 Agent Loop，再加入权限、记忆和任务协作，最终用 CLI 交付项目简介。
 
-课程网站提供 32 章导航、互动实验、随堂题和验收清单。逐章 TypeScript 源码保留每次能力变化，既能单章阅读，也能运行完整 CLI 路线。
+**只用浏览器就能开始，不需要 API Key。** 你可以先看讲解、做模拟实验。想在电脑上运行示例时，再准备 Git 和 Node.js 22 或更新版本。
 
-## 课程体验
+## 从哪里开始
 
-- **逐步构建**：从原始请求和响应出发，逐章实现 Agent Core，再学习可组合的插件结构。
-- **同一任务贯穿**：用 README 项目简介任务观察模型交互、工具执行、写入审批和最终验收如何变化。
-- **交互式学习**：课程站点包含章节导航、浏览器实验、随堂题、自查清单和本地学习进度。
-- **可运行源码**：`code/agent01` 到 `code/agent32` 展示累计实现。离线演示可在不配置 API Key 的情况下运行。
-- **明确操作边界**：完整示例只开放指定仓库的克隆、README 读取和 `docs/describe.md` 写入，不提供任意 shell 工具。
+下表按仓库里的[课程目录](docs/design/course-catalog.md)编排。如果在线课程的章号不同，请按主题查找。想体验与本仓库一致的网页实验，可以[在本机打开课程](#在本机打开课程)。
 
-在线课程：[agent.xiaoba.blog](https://agent.xiaoba.blog/)。首页可以从第一章开始，也可以打开目录直接选择章节。Agent Loop 演示可以逐步查看代码与消息；第 12 章实验可以对照允许和拒绝文件读取的结果。学习路线中的小八角色链接到目录分组，目录也支持按基础篇、进阶篇和互动实验筛选。
+| 你想先弄懂什么 | 从这章开始 | 动手试一次 |
+| --- | --- | --- |
+| 一个 Agent 需要哪些能力？ | [01 · 能工智人](#留下你的手写稿) | 先不用 AI，自己写一份简介。记下你读了什么、做了哪些判断、把文件存在哪里。 |
+| 模型究竟看到了什么？ | [02 · 大模型 API](examples/ch02-http-request/README.md) | 在请求里找 README 原文，在响应里找模型写出的那句话。 |
+| 程序读到文件后，模型就知道内容了吗？ | [10 · Agent Loop](#模型怎样看到文件内容) | 取消「回填工具结果」，观察循环停在哪一步。再勾选它，比较下一轮请求。 |
+| 拒绝一次写入会怎样？ | 12 · Permission System | 在网页实验里分别批准和拒绝写入，检查练习文件有没有变化。 |
+
+第一次系统学习，建议从第 01 章开始，保留你的手写稿。到第 32 章，把同一件事交给你写的 Agent，再拿两份简介逐句对照。哪一份说清了项目的用途？哪些说法能在 README 里找到原文？
 
 ## 课程路线
 
-从第一章到最后一章，你会用四种方式完成同一个任务。克隆本项目，阅读 `README.md`，把项目简介写入克隆目录下的 `docs/describe.md`。你会先手写一版，再让 AI 帮忙起草，接着逐步确认程序的操作，最后让自己写的 Agent 独立完成。
-
-| 章节 | 学习阶段 | 主要变化 |
+| 章节 | 学习阶段 | 你会让 Agent 多做什么 |
 | --- | --- | --- |
-| 01 | 手写项目简介 | 用 Git 克隆仓库，阅读 README，写下第一版简介，留作对照 |
-| 02–08 | 让 AI 帮忙读 README | 把原文放进 HTTP 请求，观察简介的生成、流式响应和解析 |
-| 09–11 | 亲手充当工具 | 按模型的请求回传 README 原文，核对并保存第二版简介 |
-| 12–18 | Pi 风格 Agent Core | 让本地程序接管读取、回传和执行循环，再接入仓库克隆工具 |
-| 19–24 | DSH 插件与写入审批 | 拆分模型、工具和会话服务，预览并批准写入第三版简介 |
-| 25–32 | 独立生成与交付 | 让 Agent 自主克隆、阅读、生成并保存简介，读回文件后对照原文验收 |
+| 01–08 | API 基础 | 把原文和问题发给模型，接上多轮对话，识别被截断的回复，从结果中提取简介和依据。 |
+| 09–18 | 协议桥接与 Agent Core | 把模型提出的动作交给工具执行，让程序检查权限、回传结果，并保留下一步要用的证据。 |
+| 19–28 | 运行时控制与任务系统 | 遇到失败时决定重试还是修改请求，把长任务拆开交给多个执行者，接入外部工具。 |
+| 29–32 | Agent 交付与综合验收 | 从 README 检索相关段落，追踪每次操作，在终端运行 Agent 并验收它写出的文件。 |
 
-完整章节安排和最终验收目标见[课程设计](docs/design/course-design.md)与[用户需求](docs/design/user-requirements.md)。
+## 当前项目内容
 
-## 仓库结构
+课程网站提供 32 章导航、章节讲解和课后验收清单，学习进度保存在当前浏览器。勾完一章的验收项，首页的「继续学习」会带你进入首个未完成章节。
 
-```text
-.
-├── web/                 # Vue 3 + VitePress 课程网站与互动实验
-├── code/
-│   ├── agent01/         # 逐章累积的 Agent 实现
-│   ├── ...
-│   └── agent32/
-├── examples/            # 可独立运行的章节示例
-├── docs/design/         # 课程设计、用户需求与品牌草案
-└── .github/workflows/   # GitHub Actions 构建检查
-```
+阅读章节时，点击顶部「课程目录」可以收起或展开侧栏，手机上点击「目录」即可查看。目录会展开当前章节所在的篇目，顶部显示已完成章数。通过验收后，有互动实验的章节会把烧瓶图标变绿，其余章节会把章号变绿。
 
-浏览器实验以模拟流程为主，不会直接克隆仓库或读写学习者的本机文件。第 02 章可以连接学习者主动配置的免密本机 Chat Completions 兼容服务。终端 CLI 可使用环境变量配置的模型服务，完成仓库克隆、README 读取、简介写入和读回验收。
+第 02–12 章有互动实验。网页里的文件操作使用练习数据，不会改动你电脑上的文件。每章都有独立的 [TypeScript 源码](code/README.md)，可以挑一章单独运行。
 
-## 快速开始
+### 模型怎样看到文件内容
 
-需要 Node.js 22 或更新版本。克隆项目并启动课程网站：
+打开第 10 章的互动实验，保持「最大请求轮数」为 2，取消「回填工具结果」，点击「运行到底」。程序成功读到了 README，循环却停在「缺少工具结果，停止请求」。
+
+再勾选「回填工具结果」，点到「准备下一轮消息」。这次 `messages` 里多了一条 `role: "tool"` 的消息，里面正是刚才读到的原文。继续运行，模型就能根据它起草简介。
+
+这就是 Agent Loop 中的一轮。**模型提出要读什么，程序负责读取，再把结果带回下一轮请求。**
+
+## 在自己的电脑上练习
+
+### 留下你的手写稿
+
+在终端进入一个适合存放练习的目录，确保其中还没有 `course-manual`。如果已经克隆了项目，直接在仓库根目录阅读 README 即可。
 
 ```bash
-git clone https://github.com/ikunycj/api-to-agent.git
-cd api-to-agent
+git clone https://github.com/ikunycj/api-to-agent.git course-manual
+cd course-manual
+cat README.md
+```
+
+用自己的话写两三句，告诉一位新读者这个项目做什么、从哪里开始、最后能做出什么。把它保存为 `docs/describe.md`，用 `cat docs/describe.md` 读回来，为每句话找一处原文依据。
+
+### 在本机打开课程
+
+在刚才的仓库根目录安装依赖，启动课程网站，打开终端显示的本地地址。
+
+```bash
 npm ci
 npm run dev
 ```
 
-打开终端显示的本地地址。检查 TypeScript 并生成静态站点：
+### 第 10 章 · 看一次完整的工具调用
+
+另开一个终端，进入同一个仓库根目录。运行第 10 章的离线示例，看看刚才在网页上观察到的消息是怎样组装出来的。
 
 ```bash
-npm run typecheck
-npm run build
+npm run agent:chapter -- 10
 ```
 
-静态站点输出到 `web/.vitepress/dist/`。本地预览构建结果可以运行 `npm run preview`。网站使用 Vue 3、TypeScript、VitePress、Tailwind CSS 和 Element Plus。
+在输出里找到 `read_file` 的调用 ID，再找带有同一个 `tool_call_id` 的工具消息。它把哪段原文交给了模型？
 
-## 运行终端示例
+### 第 32 章 · 检查文件是否真的写好了
 
-从项目根目录运行。离线演示使用固定报文，不需要 API 密钥，也不会连接外部模型：
+先用一个新的目标目录离线演示。模型回复由脚本模拟，Git 克隆、文件写入和读回都在本机真实执行。
 
 ```bash
-node examples/ch08-json/main.mjs --demo
-node examples/ch12-agent-loop/main.mjs --demo
+npm run agent:chapter -- 32 --demo --dest ./course-demo
+cat course-demo/docs/describe.md
 ```
 
-| 示例 | 做什么 | 运行方式 |
-| --- | --- | --- |
-| [第 02 章：第一条 HTTP 请求](examples/ch02-http-request/README.md) | 用 `curl` 查看请求和响应 | 真实请求需要 curl 8.3+ 及服务配置 |
-| [第 08 章：解析项目简介](examples/ch08-json/README.md) | 从响应中提取简介和原文依据，检查字段 | `node examples/ch08-json/main.mjs --demo` |
-| [第 12 章：接管文件读取](examples/ch12-agent-loop/README.md) | 手动授权后读取允许的项目文档，并回传工具结果 | `node examples/ch12-agent-loop/main.mjs --demo` |
+演示使用独立的示例仓库。请对照 `course-demo/README.md` 检查这份简介。要和第 01 章的手写稿比较，请按[真实 CLI 运行说明](code/README.md#真实-cli)让 Agent 处理本项目，并把结果放在另一个新目录里。
 
-第 08、12 章的程序需要 Node.js 22+，无需安装额外依赖。运行相关测试：
+## 什么时候需要 API Key？
 
-```bash
-node --test examples/ch08-json/client.test.mjs examples/ch12-agent-loop/loop.test.mjs
-```
+只有连接需要鉴权的模型服务时才需要密钥。网页和终端分别配置。真实请求可能产生费用，发送前请检查目标地址和材料。
 
-## 运行逐章 Agent 源码
+<details>
+<summary>在网页上试用自己的模型</summary>
 
-`code/agent01` 至 `code/agent32` 是逐章累积的 TypeScript 模块。查看每章源码与课程路线：[code/README.md](code/README.md)。运行离线演示或完整 CLI：
+第 02 章先讲解模型 API 的请求与响应。打开「章节对比」后的「模型配置」，或从第 02 章讲解中进入。没有模型服务也可以完成模拟实验。
 
-```bash
-npm run agent:chapter -- 12
-npm run agent:chapter -- 25
-npm run agent:chapter -- 32 --demo
-```
+1. 选择厂商或自定义 Chat Completions 服务，核对基址，填写模型 ID 和 API Key。本机免密服务可留空密钥。远程服务需使用 HTTPS 并允许当前网页来源跨域访问。
+2. 「高级」里的「流式输出」默认开启，模型测试和第 02 章的真实请求会逐段显示回复。关闭后一次显示完整回复。温度、核采样和输出上限留空时使用服务默认值，浏览器默认等待 60 秒。
+3. 在同一页编辑测试提示词，点击「发送测试」即可试用尚未保存的配置。保存后，第 02 章互动实验会使用这份配置。测试提示词和回复不会保存。
 
-离线演示不连接模型服务。第 32 章会使用临时 Git 仓库真实执行克隆、读取、写入与读回，模型交互由固定脚本模拟。要运行真实模型，在终端设置 `OPENAI_BASE_URL`、`OPENAI_API_KEY` 与 `OPENAI_MODEL`，然后执行：
+「发送测试」和第 02 章的「发送请求」都会直连指定服务，可能产生费用。保存配置本身不会发送请求。
 
-```bash
-npm run agent:chapter -- 32 --repo https://github.com/ikunycj/api-to-agent.git --dest ./agent-output
-```
+点击保存后，浏览器会将基址、模型名、高级参数和明文 API Key 写入 `localStorage`，刷新后仍可使用。密钥框右侧的眼睛图标只控制显示和隐藏，同源脚本仍可读取密钥。请避免在共享设备上保存密钥，用完可点击「清除配置」。网页和终端配置相互独立。
 
-交互终端会请求一次任务授权。非交互终端可加 `--yes`，表示你已审阅并接受本次授权范围。Agent 只能克隆指定仓库、读取根目录的 `README.md`、写入该仓库的 `docs/describe.md` 并读回核对。没有任意 shell 工具。README 全文会发送给所配置的模型服务，可能产生费用。默认执行记录保存在被 Git 忽略的 `agent-runs/` 目录。
+</details>
 
-## 真实模型请求与数据边界
+<details>
+<summary>在终端连接真实模型</summary>
 
-真实请求需要你自己选择并信任 Chat Completions 兼容服务，在终端配置 `OPENAI_BASE_URL`、`OPENAI_MODEL` 和 `OPENAI_API_KEY`。示例从环境变量读取密钥，避免把它写进脚本或提交记录。模型服务可能对请求计费。
+第 32 章需要支持工具调用的 Chat Completions 服务。在终端设置 `OPENAI_BASE_URL`、`OPENAI_MODEL` 和 `OPENAI_API_KEY`，按[真实 CLI 运行说明](code/README.md#真实-cli)启动。确认目标仓库、输出目录和读写范围后再授权。运行时会把 README 全文和工具结果发给选定的服务。
 
-第 02 章网页实验只支持免密本机服务，服务还需要允许当前网页来源跨域访问。终端示例的真实模式会向配置的服务发送请求。第 12 章会在你逐次确认后读取 `README.md` 或 `docs/design/course-design.md`，并把获批文件的全文放进后续请求。请先检查文件内容与目标服务地址。
+第 12 章的补充终端示例会在你逐次确认后读取 `README.md` 或 `docs/design/course-design.md`，并把获批文件的全文放进后续请求。请先检查文件内容与目标服务地址。
 
-## 开发与贡献
+</details>
 
-欢迎通过 GitHub [Issues](https://github.com/ikunycj/api-to-agent/issues) 报告课程问题、示例错误或改进建议，也欢迎提交 Pull Request。
+## 更多练习
 
-提交改动前，按影响范围运行检查：
+- [第 02 章 · 用 curl 发出第一条模型请求](examples/ch02-http-request/README.md)
+- [第 08 章 · 从回复里提取原文依据](examples/ch08-json/README.md)
+- [第 12 章 · 亲手批准或拒绝文件读取](examples/ch12-agent-loop/README.md)
 
-```bash
-npm run typecheck
-npm run build
-npm run agent:test
-```
+学习中遇到问题，欢迎在 [GitHub Issues](https://github.com/ikunycj/api-to-agent/issues) 留下章号、操作步骤和去掉密钥的报错信息。
 
-课程路线变更请同步检查[课程设计](docs/design/course-design.md)和[用户需求](docs/design/user-requirements.md)。示例行为变更请运行相关测试，并在 PR 中说明验证命令和结果。
+<details>
+<summary>参与课程维护</summary>
 
-## 许可证
+阅读[课程设计](docs/design/course-design.md)和[任务验收标准](docs/design/user-requirements.md)。提交修改前，按影响范围运行 `npm run typecheck`、`npm run build` 或 `npm run agent:test`，并在 Pull Request 中说明验证结果。
 
 仓库目前没有 `LICENSE` 文件，因此代码和课程内容的再使用、修改与分发条款尚未声明。
+
+</details>

@@ -8,11 +8,12 @@ import { createChatClient } from './client.mjs'
 const run = promisify(execFile)
 const cwd = import.meta.dirname
 
-test('离线判定内层 JSON 正常、普通文本和缺少来源', async () => {
+test('离线判定内层 JSON 正常、普通文本和缺少原文依据', async () => {
   const { stdout } = await run(process.execPath, ['main.mjs', '--demo'], { cwd, env: {} })
   assert.match(stdout, /字段校验通过/)
-  assert.match(stdout, /"source": "README.md"/)
-  for (const [name, error] of [['plain', /message.content 不是合法 JSON/], ['missing', /字段 source/]]) {
+  assert.match(stdout, /"description": "这个中文项目带你通过动手实践学习 Agent。"/)
+  assert.match(stdout, /"evidence":\s*\[\s*"这是一个中文、动手实践的 Agent 学习项目。"/)
+  for (const [name, error] of [['plain', /message.content 不是合法 JSON/], ['missing', /字段 evidence/]]) {
     await assert.rejects(run(process.execPath, ['main.mjs', '--demo', name], { cwd, env: {} }), { code: 1, stderr: error })
   }
 })
@@ -28,7 +29,7 @@ test('本机回环接口收到完整 POST，日志不显示请求头和响应中
     const body = JSON.parse(raw)
     assert.equal(body.model, 'test-model')
     assert.equal(body.messages[0].role, 'user')
-    const content = JSON.stringify({ conclusion: '测试结论', source: 'README.md' })
+    const content = JSON.stringify({ description: '测试简介', evidence: ['测试原文'] })
     res.end(JSON.stringify({ echo: key, choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }] }))
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -38,7 +39,7 @@ test('本机回环接口收到完整 POST，日志不显示请求头和响应中
     OPENAI_MODEL: 'test-model', OPENAI_API_KEY: key,
   }
   const { stdout, stderr } = await run(process.execPath, ['main.mjs'], { cwd, env })
-  assert.match(stdout, /测试结论/)
+  assert.match(stdout, /测试简介/)
   assert.equal((stdout + stderr).includes(key), false)
 })
 

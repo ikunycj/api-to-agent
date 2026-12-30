@@ -3,7 +3,7 @@ import { copyFile, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { createChatClient } from '../ch08-json/client.mjs'
+import { createChatClient } from './client.mjs'
 import { runLoop } from './loop.mjs'
 
 const readme = 'README.md'

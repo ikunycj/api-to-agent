@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline'
-import { createChatClient } from '../ch08-json/client.mjs'
+import { createChatClient } from './client.mjs'
 import { runLoop } from './loop.mjs'
 
 function simulate({ messages }) {
@@ -13,7 +13,7 @@ function simulate({ messages }) {
     }] })
   }
   return Response.json({ choices: [{
-    message: { role: 'assistant', content: '第一章要亲手完成调研，留下报告和操作记录。' }, finish_reason: 'stop',
+    message: { role: 'assistant', content: '这门中文实践课带你从原始 HTTP 请求开始，逐步构建能交付项目简介的 Agent。' }, finish_reason: 'stop',
   }] })
 }
 

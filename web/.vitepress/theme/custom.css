@@ -46,6 +46,10 @@
 #VPContent { padding-top: 0; }
 .course-app {
   --course-header: 4rem;
+  --catalog-bg: light-dark(#f4fafd, var(--course-paper));
+  --catalog-line: light-dark(#d2e5ee, var(--course-line));
+  --catalog-active: light-dark(#d3f0fd, var(--course-wash));
+  --catalog-complete: light-dark(#008252, #6ee7b7);
   font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   min-height: 100vh;
   background: var(--course-bg);
@@ -76,9 +80,104 @@
   font-weight: 500;
 }
 .course-app .course-nav-link:hover,
-.course-app .course-nav-link[aria-current="page"] {
+.course-app .course-nav-link[aria-current="page"],
+.course-app .course-icon:hover {
   background: var(--course-soft);
   color: var(--c-brand);
+}
+.catalog-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: light-dark(#def4ff, var(--course-wash));
+  color: var(--c-brand);
+  font-weight: 600;
+  line-height: 20px;
+}
+.catalog-toggle:hover { background: light-dark(#c9ecff, var(--course-line)); }
+.catalog-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin-top: 9px;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: light-dark(#d9eaf1, var(--course-line));
+}
+.catalog-progress::-webkit-progress-bar { background: transparent; }
+.catalog-progress::-webkit-progress-value { background: var(--course-sky); border-radius: 5px; }
+.catalog-progress::-moz-progress-bar { background: var(--course-sky); border-radius: 5px; }
+.catalog-group, .catalog-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+.catalog-group {
+  min-height: 56px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.catalog-row {
+  min-height: 42px;
+  padding: 6px 13px 6px 9px;
+  color: light-dark(#305063, var(--course-ink));
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.catalog-number {
+  flex: none;
+  width: 29px;
+  line-height: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 5px;
+  color: var(--course-muted);
+}
+.catalog-lab { color: light-dark(#7596a8, var(--course-muted)); }
+.catalog-group:hover, .catalog-row:hover { background: var(--course-soft); }
+.catalog-row[aria-current] {
+  background: var(--catalog-active);
+  color: light-dark(#075d80, var(--c-brand-light));
+  font-weight: 600;
+}
+.catalog-row[aria-current] .catalog-number { background: #08769f; color: white; }
+.catalog-row[aria-current] .catalog-lab { color: var(--c-brand); }
+.catalog-row.is-complete .catalog-lab,
+.catalog-row.is-complete:not(:has(.catalog-lab)) .catalog-number { color: var(--catalog-complete); }
+.catalog-row.is-complete[aria-current]:not(:has(.catalog-lab)) .catalog-number {
+  background: var(--catalog-complete);
+  color: var(--course-on-brand);
+}
+@media (width < 48rem) {
+  html:has(#course-catalog) { overflow: hidden; }
+  .catalog-toggle {
+    order: 1;
+    margin: 0 0 0 4px;
+    padding: 9px 11px;
+  }
+  .catalog-group { min-height: 52px; }
+  .catalog-row { min-height: 44px; }
+  #course-catalog nav:last-child { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+}
+:where(.course-icon) {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: .5rem;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .course-icon { width: 2.5rem; height: 2.75rem; }
 }
 .course-app ::selection { background: var(--course-wash); color: var(--course-ink); }
 .course-app button:focus-visible,
@@ -124,14 +223,6 @@
 .course-app .course-tabs .el-tabs__item.is-active,
 .course-app .course-tabs .el-tabs__item:hover { color: var(--c-brand); }
 .course-app .course-tabs .el-tabs__active-bar { background: var(--c-brand); }
-
-@media (min-width: 768px) {
-  .course-app { --course-header: 5rem; }
-  .course-app.course-home { --course-header: 4rem; }
-  .course-home > header img { width: 12.5rem; }
-  .course-home > header .course-nav-link { font-size: .875rem; color: var(--course-muted); }
-  .course-home > header .course-nav-link:hover { color: var(--c-brand); }
-}
 
 @media (min-width: 640px) {
   .course-app .lab-result-row { grid-template-columns: minmax(0, 1fr) 7rem; }

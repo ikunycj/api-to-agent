@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d" stroke-linejoin="round" stroke-linecap="round">
-<title id="t">From API to Agent · 小八敲代码</title>
+<title id="t">API to Agent · 小八敲代码</title>
 <desc id="d">参照小八在笔记本后敲代码的姿态，终端提示符与黄色光标放在电脑背板上。</desc>
 <path stroke-linejoin="round" stroke-linecap="round" d="M195 188Q223 169 237 179C254 193 235 212 203 211" fill="#82B4D1" stroke="#162B39" stroke-width="6.5"/>
 <path stroke-linejoin="round" stroke-linecap="round" d="M71 215Q64 194 73 170C46 150 42 110 60 80Q64 73 73 66C77 51 84 32 92 25Q99 21 120 40C134 37 157 38 171 42Q193 26 201 28C208 30 216 56 217 72C249 106 241 150 213 172Q222 199 207 216C179 220 104 219 71 215Z" fill="white" stroke="#162B39" stroke-width="6.6"/>

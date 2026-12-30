@@ -1,4 +1,6 @@
 node_modules/
+code/.build/
+agent-runs/
 web/.vitepress/dist/
 web/.vitepress/cache/
 .DS_Store

@@ -2,58 +2,55 @@
 import { computed, ref } from 'vue'
 import { Play, RotateCcw } from '@lucide/vue'
 import JsonViewer from './JsonViewer.vue'
+import { courseRoute, projectIntro } from './readmeExcerpt'
 
 const props = defineProps<{ chapter: number }>()
 const panel = ref('请求')
 const requireSource = ref(false)
 const includeEvidence = ref(true)
-const system = '区分事实与判断，注明章节。材料不足时写“未核实”。'
-const directory = computed(() => [
-  '课程目录（节选）',
-  ...(includeEvidence.value ? ['第 11 章 手动回传工具结果'] : []),
-  '第 12 章 把回传写成循环',
-].join('\n'))
+const system = '只根据 README.md 摘录回答。引用支持回答的原文，材料不足时写“未核实”。'
+const excerpt = computed(() => 'README.md 摘录\n' + projectIntro + (includeEvidence.value ? courseRoute : ''))
 
 const samples = [
-  { temperature: 0.2, replies: ['先手动回传，再写循环。', '手动回传在循环之前。', '先手动回传，再写循环。'] },
-  { temperature: 0.8, replies: ['第 11 章练回传，第 12 章写循环。', '先写循环，再练手动回传。', '先手动回传，再写循环。'] },
+  { temperature: 0.2, replies: ['先搭建 Agent Loop，再加入权限检查。', '权限检查在执行循环之后引入。', '先搭建 Agent Loop，再加入权限检查。'] },
+  { temperature: 0.8, replies: ['先让工具调用循环跑起来，随后再检查调用权限。', '先完成权限检查，再引入执行循环。', '先搭建 Agent Loop，再加入权限检查。'] },
 ]
 const groupIndex = ref(0)
 const runIndex = ref(0)
 const limit = ref(32)
-const report = [
-  '第 11 章先练手动回传，第 12 章再写循环。',
-  '建议对照两章的请求体。',
-  '来源 https://example.org/cou',
-  'rse#11',
+const description = [
+  '这是一门动手实践的中文 Agent 课程。',
+  '你会从原始 HTTP 请求开始，写出 Agent Loop，',
+  '最后交给 CL',
+  'I 完成文件交付。',
 ]
 const request = computed(() => {
   const model = 'example-model'
   if (props.chapter === 4) {
     return { model, messages: [
       ...(requireSource.value ? [{ role: 'system', content: system }] : []),
-      { role: 'user', content: directory.value + '\n手动回传和循环哪个先教？这样安排有什么好处？' },
+      { role: 'user', content: excerpt.value + '\n课程从哪里开始？' },
     ] }
   }
   if (props.chapter === 5) {
     return { model, temperature: samples[groupIndex.value].temperature, messages: [
-      { role: 'user', content: directory.value + '\n用一句话概括两章的教学顺序。' },
+      { role: 'user', content: excerpt.value + '\n用一句话概括执行循环与权限检查的学习顺序。' },
     ] }
   }
   return { model, max_tokens: props.chapter === 6 ? limit.value : 128, stream: props.chapter === 7, messages: [
-    { role: 'user', content: directory.value + '\n来源 https://example.org/course#11\n请依次给出教学顺序、改课建议和来源链接。' },
+    { role: 'user', content: excerpt.value + '\n请写一段项目简介，依次说明项目定位、课程起点和进阶目标。' },
   ] }
 })
 const response = computed(() => {
   let content: string
   if (props.chapter === 4) {
-    content = !requireSource.value ? '先教手动回传，再写循环，便于理解程序省去了哪些操作。'
-      : includeEvidence.value ? '事实：第 11 章练习回传，第 12 章写循环。判断：先手动操作便于理解循环。'
-        : '事实：第 12 章讲循环。手动回传与循环的先后未核实，暂时无法评价顺序。'
+    content = !requireSource.value ? '课程从 HTTP 请求开始。'
+      : includeEvidence.value ? '课程从 HTTP 请求开始。原文是「课程从原始 HTTP 请求开始」。'
+        : '未核实。摘录只说明这是一个中文 Agent 学习项目，没有交代课程起点。'
   } else if (props.chapter === 5) {
     content = samples[groupIndex.value].replies[runIndex.value]
   } else {
-    content = limit.value === 32 ? report[0] : report.join('')
+    content = limit.value === 32 ? description[0] : description.join('')
   }
   return { choices: [{ index: 0, message: { role: 'assistant', content },
     finish_reason: props.chapter === 6 && limit.value === 32 ? 'length' : 'stop' }] }
@@ -62,7 +59,7 @@ const response = computed(() => {
 // 这里从已经分好的 SSE 事件开始，保留只有角色、没有正文的事件。
 const events = [
   { delta: { role: 'assistant', content: '' }, finish_reason: null },
-  ...report.map(content => ({ delta: { content }, finish_reason: null })),
+  ...description.map(content => ({ delta: { content }, finish_reason: null })),
   { delta: {}, finish_reason: 'stop' },
 ]
 const step = ref(0)
@@ -81,18 +78,18 @@ const stream = computed(() => {
   <section class="grid items-start gap-6 py-3 lg:grid-cols-2">
     <div class="grid min-w-0 gap-4 text-sm leading-7">
       <template v-if="chapter === 4">
-        <h2 class="text-xl font-semibold">删去一行目录，还能判断先后吗？</h2>
-        <p>先加上要求引用出处的 system 消息，再去掉第 11 章。比较同一个问题下的回答。</p>
+        <h2 class="text-xl font-semibold">删去一句原文，还能确定起点吗？</h2>
+        <p>先加上要求引用原文的 system 消息，再删去介绍学习路线的句子。比较同一个问题下的回答。</p>
         <div class="grid gap-1">
           <el-checkbox v-model="requireSource">加入 system 引用要求</el-checkbox>
-          <el-checkbox v-model="includeEvidence">保留第 11 章的目录原文</el-checkbox>
+          <el-checkbox v-model="includeEvidence">保留 README 中介绍学习路线的原句</el-checkbox>
         </div>
-        <p class="whitespace-pre-line rounded-lg bg-[var(--course-paper)] px-4 py-3">{{ directory }}</p>
+        <p class="whitespace-pre-line rounded-lg bg-[var(--course-paper)] px-4 py-3">{{ excerpt }}</p>
       </template>
 
       <template v-else-if="chapter === 5">
         <h2 class="text-xl font-semibold">哪次只换了措辞，哪次改了事实？</h2>
-        <p>固定模型、目录和提问，只改采样参数 temperature。点选一条回答查看报文。</p>
+        <p>固定模型、README 摘录和提问，只改采样参数 temperature。点选一条回答查看报文。</p>
         <div v-for="(group, g) in samples" :key="group.temperature">
           <h3 class="pb-1 font-semibold">{{ g === 0 ? 'A' : 'B' }} 组 · temperature = {{ group.temperature }}</h3>
           <button v-for="(reply, i) in group.replies" :key="i" :aria-pressed="g === groupIndex && i === runIndex"
@@ -106,7 +103,7 @@ const stream = computed(() => {
 
       <template v-else-if="chapter === 6">
         <h2 class="text-xl font-semibold">句号后面还少了什么？</h2>
-        <p>任务要求依次给出教学顺序、改课建议和来源。切换输出上限，核对末尾的内容和结束原因。</p>
+        <p>简介要依次说明项目定位、课程起点和进阶目标。切换输出上限，核对末尾的内容和结束原因。</p>
         <div class="flex flex-wrap items-center gap-3">
           <code>max_tokens</code>
           <el-segmented v-model="limit" :options="[32, 128]" aria-label="输出上限" />
@@ -115,7 +112,7 @@ const stream = computed(() => {
       </template>
 
       <template v-else>
-        <h2 class="text-xl font-semibold">一条链接分两次到达</h2>
+        <h2 class="text-xl font-semibold">当 CLI 拆成两段到达</h2>
         <p>沿用上一章的请求，开启 stream。每次接收一个服务器发送事件（SSE），只把 delta.content 追加到正文。</p>
         <div class="flex flex-wrap items-center gap-2">
           <el-button type="primary" :disabled="done" @click="step++; panel = '响应'"><Play :size="16" />下一条事件</el-button>
@@ -135,13 +132,13 @@ const stream = computed(() => {
         <h3 class="font-semibold">模拟回答 · finish_reason = {{ response.choices[0].finish_reason }}</h3>
         <p class="break-words">{{ response.choices[0].message.content }}</p>
         <p v-if="chapter === 4" class="text-[var(--course-muted)]">
-          {{ includeEvidence ? '两行目录能证明顺序。对学习效果的评价仍需要单独验证。' : '只剩第 12 章，无法定位手动回传出现在哪一章。核对回答是否仍断言先后。' }}
+          {{ includeEvidence ? '在摘录中找到课程起点，核对回答是否符合原文。' : '摘录里已没有学习路线。检查回答是否仍然断言起点。' }}
         </p>
         <p v-else-if="chapter === 5" class="text-[var(--course-muted)]">
-          {{ groupIndex === 1 && runIndex === 1 ? '这次颠倒了两章的顺序，属于事实偏差。' : '顺序与目录相符。再找一条措辞不同、意思相同的回答。' }}
+          {{ groupIndex === 1 && runIndex === 1 ? '这次颠倒了执行循环与权限检查的学习顺序，属于事实偏差。' : '顺序与 README 相符。再找一条措辞不同、意思相同的回答。' }}
         </p>
         <p v-else class="text-[var(--course-muted)]">
-          {{ limit === 32 ? 'length 表示此例触及上限，缺少建议和来源。' : 'stop 表示本次正常结束。三项都已出现，仍需回到原文核实。' }}
+          {{ limit === 32 ? 'length 表示此例触及上限，缺少课程起点和进阶目标。' : 'stop 表示本次正常结束。三项都已出现，仍需回到原文核实。' }}
         </p>
       </div>
     </div>

@@ -1,4 +1,4 @@
-# 第 08 章 · 解析一条调研结论
+# 第 08 章 · HTTP Client 与 JSON Parsing
 
 第 02 章用 `curl` 查看回复。这里用 Node.js 22+ 内置的 `fetch` 发出一条非流式请求，再检查回复里的两个字段。在仓库根目录运行，无需安装依赖。
 
@@ -14,11 +14,11 @@ node examples/ch08-json/main.mjs --demo missing
 
 | 样例 | 内层内容 | 验收结果 |
 | --- | --- | --- |
-| `valid`（默认） | 含 `conclusion` 和 `source` 的对象 | 提取两个非空字符串，退出码 0 |
+| `valid`（默认） | 含 `description` 和 `evidence` 的对象 | 提取非空简介和原文字符串数组，退出码 0 |
 | `plain` | 普通文字 | 明确指出内容无法解析为 JSON，退出码 1 |
-| `missing` | 只有 `conclusion` 的对象 | 指出缺少有效的 `source`，退出码 1 |
+| `missing` | 只有 `description` 的对象 | 指出缺少有效的 `evidence`，退出码 1 |
 
-打开[本课介绍](../../README.md)核对最终报告路径。程序只验证字段，来源能否支持结论需要你判断。
+打开 [README.md](../../README.md)，找到 `evidence` 引用的原句，核对它能否支持 `description` 中的项目简介。程序只检查格式和字段。到第 11 章，你会核对完整草稿并亲手写入 `docs/describe.md`。
 
 ## 发送真实请求
 
@@ -30,4 +30,4 @@ node examples/ch08-json/main.mjs
 
 [客户端](client.mjs)在基址后追加 `/chat/completions`，不打印认证头。HTTP 请求失败、外层 JSON 无效、缺少助手消息或 `finish_reason` 为 `length` 时，程序停止并报错。分享记录前请移除个人信息和凭据。
 
-运行 `node --test examples/ch08-json/client.test.mjs` 可用固定响应和本机回环服务检查以上行为。到[第 12 章](../ch12-agent-loop/README.md)会复用同一个客户端处理工具请求。
+运行 `node --test examples/ch08-json/client.test.mjs` 可用固定响应和本机回环服务检查以上行为。到[第 12 章](../ch12-agent-loop/README.md)会用本章客户端的独立副本处理工具请求。

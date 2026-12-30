@@ -1,6 +1,6 @@
 # Logo design drafts
 
-Three initial directions for **From API to Agent**.
+Three initial directions for **API to Agent**.
 
 | Draft | Concept | Suggested use |
 | --- | --- | --- |

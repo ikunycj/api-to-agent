@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { List } from '@lucide/vue'
 import { labChapters, lessonGroups, lessons, optionalChapters } from '../data/lessons'
 </script>
 
 <template>
   <div class="py-4">
-    <h1 class="text-3xl font-bold">课程结构</h1>
-    <p class="mt-2 mb-10 text-[var(--course-muted)]">六个阶段，先写出 Pi 风格的 Agent Core，再用 DSH 风格的插件完成独立调研。</p>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h1 class="text-3xl font-bold">课程结构</h1>
+      <a href="#timeline" class="course-nav-link text-sm text-[var(--c-brand)]">
+        <List :size="16" aria-hidden="true" />学习路径
+      </a>
+    </div>
+    <p class="mt-2 mb-10 text-[var(--course-muted)]">四篇课程围绕同一份项目简介展开。先手写，再调用模型，逐章接入工具、权限和任务，最后从终端验收交付。</p>
 
     <div class="space-y-10">
       <section v-for="(group, index) in lessonGroups" :key="group.start"

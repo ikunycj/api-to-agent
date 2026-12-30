@@ -45,7 +45,7 @@ async function readDocument(path) {
 }
 
 export async function runLoop(complete, approve, read = readDocument) {
-  const messages = [{ role: 'user', content: '请先调用 read_file 读取 README.md，根据原文回答第一章要做什么。' }]
+  const messages = [{ role: 'user', content: '请先调用 read_file 读取 README.md，根据原文写一句项目简介。' }]
   const seen = new Set()
   const maxRequests = 4
   for (let round = 1; round <= maxRequests; round++) {

@@ -1,5 +1,5 @@
 ---
-title: From API to Agent
+title: API to Agent
 layout: page
 ---
 

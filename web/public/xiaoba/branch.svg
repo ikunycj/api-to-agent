@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d" stroke-linejoin="round" stroke-linecap="round">
-<title id="t">From API to Agent · 小八出发</title>
+<title id="t">API to Agent · 小八出发</title>
 <desc id="d">参考小八带着三叉戟出发的姿势，将三个叉尖画成分支节点，代表读文件、搜索和打开网页三种工具。</desc>
 <path stroke-linejoin="round" stroke-linecap="round" d="M152 141C175 130 195 139 215 139Q229 138 241 130C240 150 228 166 218 169Q233 176 242 174C236 201 210 212 185 203Q162 195 142 171Z" fill="#3AA5D5" stroke="#162B39" stroke-width="5.7"/>
 <path stroke-linejoin="round" stroke-linecap="round" d="M184 165Q207 165 218 157M201 194Q217 196 225 188" fill="none" stroke="#9ED8F3" stroke-width="4"/>

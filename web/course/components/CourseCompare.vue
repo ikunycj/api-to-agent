@@ -3,15 +3,17 @@ import { computed, ref } from 'vue'
 import { ArrowRight } from '@lucide/vue'
 import { lessons, type Lesson } from '../data/lessons'
 
-const selected = ref(['11', '12'])
+const selected = ref(['09', '10'])
 const chapters = computed(() => selected.value.map(num => lessons[Number(num) - 1]))
 const rows = [
   { label: '技术目标', key: 'topic' },
+  { label: '核心知识点', key: 'concepts' },
+  { label: '教学内容概括', key: 'summary' },
   { label: '课后练习', key: 'task' },
   { label: '验收标准', key: 'pass' },
 ] as const
 
-function detail(lesson: Lesson, key: 'topic' | 'task') {
+function detail(lesson: Lesson, key: 'topic' | 'task' | 'concepts' | 'summary') {
   return lesson[key].replaceAll('`', '')
 }
 </script>
